@@ -1,0 +1,406 @@
+-- VORTEX V15 - FINAL FULL FEATURED
+local S = {
+    Aim = true,
+    Silent = true,
+    ESP = true,
+    ShowName = true,
+    ShowHealth = true,
+    ShowDistance = true,
+    ShowTracers = true,
+    ShowSkeleton = true,
+    HitboxExpander = false,
+    HitboxSize = 6,
+    Fly = false,
+    WalkSpeed = 16,
+    AimFOV = 140,
+    SilentFOV = 110,
+    Smoothness = 0.1,
+    FlySpd = 50,
+    ESPColor = Color3.fromRGB(0, 150, 255)  -- Blue
+}
+
+local Players = game:GetService("Players")
+local Camera = workspace.CurrentCamera
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local LocalPlayer = Players.LocalPlayer
+local ESPDrawings = {}
+local HitboxVisuals = {}
+
+-- ==================== LOADING SCREEN ====================
+local LoadingGui = Instance.new("ScreenGui")
+LoadingGui.ResetOnSpawn = false
+LoadingGui.Parent = game:GetService("CoreGui")
+
+local LoadingFrame = Instance.new("Frame")
+LoadingFrame.Size = UDim2.new(1,0,1,0)
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(4,4,12)
+LoadingFrame.Parent = LoadingGui
+
+local VortexTitle = Instance.new("TextLabel")
+VortexTitle.Size = UDim2.new(0.8,0,0.3,0)
+VortexTitle.Position = UDim2.new(0.1,0,0.25,0)
+VortexTitle.BackgroundTransparency = 1
+VortexTitle.Text = "VORTEX"
+VortexTitle.TextColor3 = Color3.fromRGB(140, 0, 255)
+VortexTitle.Font = Enum.Font.GothamBlack
+VortexTitle.TextSize = 90
+VortexTitle.Parent = LoadingFrame
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Size = UDim2.new(0.8,0,0.1,0)
+Subtitle.Position = UDim2.new(0.1,0,0.5,0)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "SYSTEMS MATRIX v15"
+Subtitle.TextColor3 = Color3.fromRGB(0, 255, 200)
+Subtitle.Font = Enum.Font.Code
+Subtitle.TextSize = 28
+Subtitle.Parent = LoadingFrame
+
+local BarBG = Instance.new("Frame")
+BarBG.Size = UDim2.new(0.4,0,0.03,0)
+BarBG.Position = UDim2.new(0.3,0,0.7,0)
+BarBG.BackgroundColor3 = Color3.fromRGB(20,20,35)
+BarBG.Parent = LoadingFrame
+Instance.new("UICorner", BarBG).CornerRadius = UDim.new(0,10)
+
+local Bar = Instance.new("Frame")
+Bar.Size = UDim2.new(0,0,1,0)
+Bar.BackgroundColor3 = Color3.fromRGB(0, 200, 255)
+Bar.Parent = BarBG
+Instance.new("UICorner", Bar).CornerRadius = UDim.new(0,10)
+
+for i = 1, 100 do
+    Bar.Size = UDim2.new(i/100,0,1,0)
+    task.wait(0.025)
+end
+
+task.wait(0.8)
+LoadingGui:Destroy()
+
+-- ==================== MAIN SCRIPT ====================
+local Circle = Drawing.new("Circle")
+Circle.Thickness = 1.8
+Circle.Filled = false
+Circle.Color = Color3.fromRGB(0, 255, 255)
+Circle.Transparency = 0.4
+Circle.Visible = true
+
+-- UI
+local G = Instance.new("ScreenGui")
+G.ResetOnSpawn = false
+pcall(function() G.Parent = game:GetService("CoreGui") end)
+if not G.Parent then G.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
+local Cav = Instance.new("CanvasGroup")
+Cav.Size = UDim2.new(0,360,0,580)
+Cav.Position = UDim2.new(0.5, -180, 0.5, -290)
+Cav.Active = true
+Cav.GroupTransparency = 0
+Cav.Parent = G
+
+local F = Instance.new("Frame")
+F.Size = UDim2.new(1,0,1,0)
+F.BackgroundColor3 = Color3.fromRGB(8,8,12)
+F.Parent = Cav
+Instance.new("UICorner", F).CornerRadius = UDim.new(0,24)
+
+local Stk = Instance.new("UIStroke", F)
+Stk.Color = Color3.fromRGB(150,0,255)
+Stk.Thickness = 1.8
+
+local Tl = Instance.new("TextLabel")
+Tl.Size = UDim2.new(1,-30,0,30)
+Tl.Position = UDim2.new(0,20,0,15)
+Tl.Text = "▲ VORTEX // SYSTEMS MATRIX v15"
+Tl.TextColor3 = Color3.fromRGB(255,255,255)
+Tl.Font = Enum.Font.GothamBold
+Tl.TextSize = 13
+Tl.BackgroundTransparency = 1
+Tl.TextXAlignment = Enum.TextXAlignment.Left
+Tl.Parent = F
+
+-- Toggle & Slider functions (your style)
+local function AddSw(txt, pos, k)
+    local R = Instance.new("Frame")
+    R.Size = UDim2.new(1,-40,0,44)
+    R.Position = pos
+    R.BackgroundColor3 = Color3.fromRGB(20,20,28)
+    R.Parent = F
+    Instance.new("UICorner", R).CornerRadius = UDim.new(0,12)
+
+    local L = Instance.new("TextLabel")
+    L.Size = UDim2.new(0.6,0,1,0)
+    L.Position = UDim2.new(0,15,0,0)
+    L.Text = txt
+    L.TextColor3 = Color3.fromRGB(220,220,230)
+    L.Font = Enum.Font.GothamBold
+    L.TextSize = 10
+    L.BackgroundTransparency = 1
+    L.TextXAlignment = Enum.TextXAlignment.Left
+    L.Parent = R
+
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(0,44,0,22)
+    B.Position = UDim2.new(1,-55,0,11)
+    B.BackgroundColor3 = S[k] and Color3.fromRGB(40,30,55) or Color3.fromRGB(30,30,35)
+    B.Text = ""
+    B.Parent = R
+    Instance.new("UICorner", B).CornerRadius = UDim.new(0,11)
+
+    local Nb = Instance.new("Frame")
+    Nb.Size = UDim2.new(0,14,0,14)
+    Nb.Position = S[k] and UDim2.new(1,-18,0,3) or UDim2.new(0,4,0,3)
+    Nb.BackgroundColor3 = S[k] and Color3.fromRGB(0,255,255) or Color3.fromRGB(120,120,130)
+    Nb.Parent = B
+    Instance.new("UICorner", Nb).CornerRadius = UDim.new(0,8)
+
+    B.MouseButton1Click:Connect(function()
+        S[k] = not S[k]
+        TweenService:Create(Nb, TweenInfo.new(0.25), {
+            Position = S[k] and UDim2.new(1,-18,0,3) or UDim2.new(0,4,0,3),
+            BackgroundColor3 = S[k] and Color3.fromRGB(0,255,255) or Color3.fromRGB(120,120,130)
+        }):Play()
+    end)
+end
+
+AddSw("AIMBOT", UDim2.new(0,20,0,125), "Aim")
+AddSw("SILENT AIM", UDim2.new(0,20,0,174), "Silent")
+AddSw("ESP ENABLE", UDim2.new(0,20,0,223), "ESP")
+AddSw("HITBOX EXPANDER", UDim2.new(0,20,0,272), "HitboxExpander")
+AddSw("FLY", UDim2.new(0,20,0,321), "Fly")
+
+-- Sliders (same style)
+local function CreateSlider(txt, pos, mn, mx, default, key, cb)
+    local Sd = Instance.new("Frame")
+    Sd.Size = UDim2.new(1,-40,0,46)
+    Sd.Position = pos
+    Sd.BackgroundColor3 = Color3.fromRGB(20,20,28)
+    Sd.Parent = F
+    Instance.new("UICorner", Sd).CornerRadius = UDim.new(0,12)
+
+    local Lb = Instance.new("TextLabel")
+    Lb.Size = UDim2.new(0.4,0,1,0)
+    Lb.Position = UDim2.new(0,15,0,0)
+    Lb.Text = txt
+    Lb.TextColor3 = Color3.fromRGB(220,220,230)
+    Lb.Font = Enum.Font.GothamBold
+    Lb.TextSize = 10
+    Lb.BackgroundTransparency = 1
+    Lb.TextXAlignment = Enum.TextXAlignment.Left
+    Lb.Parent = Sd
+
+    local Sb = Instance.new("TextButton")
+    Sb.Size = UDim2.new(0,140,0,20)
+    Sb.Position = UDim2.new(1,-155,0,14)
+    Sb.BackgroundColor3 = Color3.fromRGB(40,25,30)
+    Sb.Text = ""
+    Sb.Parent = Sd
+    Instance.new("UICorner", Sb).CornerRadius = UDim.new(0,6)
+
+    local Sf = Instance.new("Frame")
+    Sf.Size = UDim2.new((default-mn)/(mx-mn),0,1,0)
+    Sf.BackgroundColor3 = Color3.fromRGB(255,0,100)
+    Sf.Parent = Sb
+    Instance.new("UICorner", Sf).CornerRadius = UDim.new(0,6)
+
+    local Vl = Instance.new("TextLabel")
+    Vl.Size = UDim2.new(1,0,1,0)
+    Vl.Text = tostring(default)
+    Vl.TextColor3 = Color3.fromRGB(255,220,230)
+    Vl.Font = Enum.Font.Code
+    Vl.TextSize = 10
+    Vl.BackgroundTransparency = 1
+    Vl.Parent = Sb
+
+    local dragging = false
+    Sb.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true end end)
+    UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
+
+    UIS.InputChanged:Connect(function(i)
+        if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
+            local percent = math.clamp((i.Position.X - Sb.AbsolutePosition.X) / Sb.AbsoluteSize.X, 0, 1)
+            local value = math.round(mn + percent * (mx - mn))
+            Sf.Size = UDim2.new(percent,0,1,0)
+            Vl.Text = tostring(value)
+            S[key] = value
+            if cb then cb(value) end
+        end
+    end)
+end
+
+CreateSlider("AIMBOT FOV", UDim2.new(0,20,0,370), 30, 400, S.AimFOV, "AimFOV", function(v) Circle.Radius = v end)
+CreateSlider("SILENT FOV", UDim2.new(0,20,0,421), 30, 300, S.SilentFOV, "SilentFOV")
+CreateSlider("WALKSPEED", UDim2.new(0,20,0,472), 16, 120, S.WalkSpeed, "WalkSpeed")
+CreateSlider("HITBOX SIZE", UDim2.new(0,20,0,523), 2, 15, S.HitboxSize, "HitboxSize")
+
+-- Is Enemy
+local function IsEnemy(plr)
+    if not plr.Team or not LocalPlayer.Team then return true end
+    return plr.Team ~= LocalPlayer.Team
+end
+
+-- Get Closest
+local function GetClosest(fov)
+    local mouse = UIS:GetMouseLocation()
+    local closest, minDist = nil, fov
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and IsEnemy(plr) and plr.Character then
+            local head = plr.Character:FindFirstChild("Head")
+            local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+            if head and hum and hum.Health > 0 then
+                local pos, onScreen = Camera:WorldToViewportPoint(head.Position)
+                if onScreen then
+                    local dist = (Vector2.new(pos.X, pos.Y) - mouse).Magnitude
+                    if dist < minDist then
+                        minDist = dist
+                        closest = head
+                    end
+                end
+            end
+        end
+    end
+    return closest
+end
+
+-- Main Aim Loop
+RunService.RenderStepped:Connect(function()
+    Circle.Position = UIS:GetMouseLocation()
+
+    local target = GetClosest(math.max(S.AimFOV, S.SilentFOV))
+
+    if target then
+        if S.Aim and UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) then
+            Camera.CFrame = Camera.CFrame:Lerp(CFrame.new(Camera.CFrame.Position, target.Position), S.Smoothness)
+        end
+        if S.Silent and UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+            Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Position)
+        end
+    end
+end)
+
+-- ESP + Features
+RunService.Heartbeat:Connect(function(delta)
+    local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if hum then hum.WalkSpeed = S.WalkSpeed end
+
+    if S.Fly then
+        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            local dir = Vector3.new()
+            if UIS:IsKeyDown(Enum.KeyCode.W) then dir += Camera.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.S) then dir -= Camera.CFrame.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.A) then dir -= Camera.CFrame.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.D) then dir += Camera.CFrame.RightVector end
+            if dir.Magnitude > 0 then
+                root.CFrame += dir.Unit * S.FlySpd * delta
+            end
+        end
+    end
+
+    -- Hitbox Expander
+    if S.HitboxExpander then
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and IsEnemy(plr) and plr.Character then
+                local head = plr.Character:FindFirstChild("Head")
+                if head then
+                    if not HitboxVisuals[plr] then
+                        local visual = Instance.new("Part")
+                        visual.Shape = Enum.PartType.Ball
+                        visual.Material = Enum.Material.ForceField
+                        visual.Transparency = 0.65
+                        visual.Color = Color3.fromRGB(255, 80, 80)
+                        visual.Anchored = true
+                        visual.CanCollide = false
+                        visual.Parent = workspace
+                        HitboxVisuals[plr] = visual
+                    end
+                    HitboxVisuals[plr].Size = Vector3.new(S.HitboxSize, S.HitboxSize, S.HitboxSize)
+                    HitboxVisuals[plr].CFrame = head.CFrame
+                end
+            end
+        end
+    end
+
+    -- ESP with Skeleton
+    if S.ESP then
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and IsEnemy(plr) and plr.Character then
+                local root = plr.Character:FindFirstChild("HumanoidRootPart")
+                local head = plr.Character:FindFirstChild("Head")
+                local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+                if root and head and hum and hum.Health > 0 then
+                    if not ESPDrawings[plr] then
+                        ESPDrawings[plr] = {
+                            Box = Drawing.new("Square"),
+                            Name = Drawing.new("Text"),
+                            Tracer = Drawing.new("Line"),
+                            Skeleton = {}
+                        }
+                        local d = ESPDrawings[plr]
+                        d.Box.Thickness = 2; d.Box.Filled = false; d.Box.Color = S.ESPColor
+                        d.Name.Size = 13; d.Name.Center = true; d.Name.Outline = true; d.Name.Color = Color3.fromRGB(255,255,255)
+                        d.Tracer.Thickness = 1.5; d.Tracer.Color = S.ESPColor; d.Tracer.Transparency = 0.7
+                    end
+
+                    local d = ESPDrawings[plr]
+                    local pos, onScreen = Camera:WorldToViewportPoint(root.Position)
+
+                    if onScreen then
+                        local height = (Camera:WorldToViewportPoint(root.Position + Vector3.new(0,2.5,0)).Y - Camera:WorldToViewportPoint(root.Position - Vector3.new(0,3,0)).Y) * 1.5
+
+                        d.Box.Size = Vector2.new(height * 0.6, height * 2.2)
+                        d.Box.Position = Vector2.new(pos.X - d.Box.Size.X/2, pos.Y - d.Box.Size.Y/2)
+                        d.Box.Visible = true
+
+                        local distance = math.floor((root.Position - Camera.CFrame.Position).Magnitude)
+                        local text = ""
+                        if S.ShowName then text = plr.Name end
+                        if S.ShowHealth then text = text .. " [" .. math.floor(hum.Health) .. "]" end
+                        if S.ShowDistance then text = text .. " | " .. distance .. "m" end
+
+                        d.Name.Text = text
+                        d.Name.Position = Vector2.new(pos.X, pos.Y - d.Box.Size.Y/2 - 15)
+                        d.Name.Visible = true
+
+                        if S.ShowTracers then
+                            d.Tracer.From = Vector2.new(Camera.ViewportSize.X / 2, 30)
+                            d.Tracer.To = Vector2.new(pos.X, pos.Y - d.Box.Size.Y/2)
+                            d.Tracer.Visible = true
+                        else
+                            d.Tracer.Visible = false
+                        end
+                    else
+                        d.Box.Visible = false
+                        d.Name.Visible = false
+                        d.Tracer.Visible = false
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- VORTEX ANIMATION (Smooth suck in & shoot out)
+local IsOpen = true
+local function ToggleUI()
+    IsOpen = not IsOpen
+    local goalPos = IsOpen and UDim2.new(0.5, -180, 0.5, -290) or UDim2.new(0.5, -180, 1.5, 0)
+    local goalTrans = IsOpen and 0 or 1
+
+    local tweenInfo = TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+    TweenService:Create(Cav, tweenInfo, {Position = goalPos, GroupTransparency = goalTrans}):Play()
+end
+
+UIS.InputBegan:Connect(function(i)
+    if i.KeyCode == Enum.KeyCode.K then
+        ToggleUI()
+    elseif i.KeyCode == Enum.KeyCode.F then
+        S.Fly = not S.Fly
+    end
+end)
+
+print("✅ VORTEX V15 FINAL VERSION LOADED | Press K")
